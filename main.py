@@ -105,13 +105,13 @@ def main():
         if eta <= deadline:
             print(
                 " + Trạng thái: "
-                "🟢 AN TOÀN "
+                " AN TOÀN "
                 "(Kịp tiến độ trước deadline)"
             )
         else:
             print(
                 " + Trạng thái: "
-                "🔴 CẢNH BÁO "
+                " CẢNH BÁO "
                 f"(Trễ hạn! Deadline yêu cầu lúc "
                 f"{deadline.strftime('%H:%M:%S')})"
             )
