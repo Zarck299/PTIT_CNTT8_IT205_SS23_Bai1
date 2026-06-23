@@ -1,0 +1,125 @@
+#Phần 1:
+#Câu 1:
+# -from math import * là Anti-pattern là vì from math import * sẽ import toàn bộ hàm, 
+# hằng số từ module math vào namespace hiện tại
+# -Cách import an toàn: 
+# import math
+# distance = math.sqrt(x**2 + y**2)
+#Câu 2:
+#file giúp python nhận diện package là __init__.py
+# Vai trò
+# Đánh dấu thư mục là một Package Python
+# Cho phép import module bên trong package
+# Có thể dùng để:
+#   + Khởi tạo package
+#   + Export các thành phần công khai
+#   + Thiết lập cấu hình package
+#Câu 3:
+# rikkei_logistics/
+# │
+# ├── main.py
+# │
+# ├── core/
+# │   ├── __init__.py
+# │   ├── geo_calculator.py
+# │   └── time_estimator.py
+# │
+# ├── utils/
+# │   ├── __init__.py
+# │   └── file_helper.py
+# │
+# └── logs/
+
+#Phần 2:
+from datetime import datetime
+
+from utils.file_helper import create_log_dir
+from core.calculator import calculate_distance
+from core.estimator import predict_eta
+shipments = [
+    {
+        "id": "TRK-001",
+        "from_lat": 21.0285,
+        "from_lon": 105.8542,
+        "to_lat": 10.8231,
+        "to_lon": 106.6297,
+        "depart": "2026-06-10 08:00:00",
+        "deadline": "2026-06-11 12:00:00"
+    },
+    {
+        "id": "TRK-002",
+        "from_lat": 21.0285,
+        "from_lon": 105.8542,
+        "to_lat": 16.0544,
+        "to_lon": 108.2022,
+        "depart": "2026-06-10 09:30:00",
+        "deadline": "2026-06-10 15:00:00"
+    }
+]
+def main():
+
+    print("====== HỆ THỐNG ĐIỀU PHỐI RIKKEI LOGISTICS =======")
+
+    create_log_dir("logs")
+
+    print(
+        "[INFO] Khởi tạo hệ thống lưu trữ log hành trình... Thành công."
+    )
+    print("-" * 75)
+    for shipment in shipments:
+
+        distance = calculate_distance(
+            shipment["from_lat"],
+            shipment["from_lon"],
+            shipment["to_lat"],
+            shipment["to_lon"]
+        )
+
+        eta = predict_eta(
+            shipment["depart"],
+            distance
+        )
+
+        deadline = datetime.strptime(
+            shipment["deadline"],
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        print(f"[CHUYẾN XE {shipment['id']}]")
+
+        print(
+            f" + Khoảng cách vận chuyển: "
+            f"{distance:.2f} km"
+        )
+
+        print(
+            f" + Thời gian khởi hành: "
+            f"{shipment['depart']}"
+        )
+
+        print(
+            f" + Dự kiến cập bến (ETA): "
+            f"{eta.strftime('%Y-%m-%d %H:%M:%S')}"
+        )
+
+        if eta <= deadline:
+            print(
+                " + Trạng thái: "
+                "🟢 AN TOÀN "
+                "(Kịp tiến độ trước deadline)"
+            )
+        else:
+            print(
+                " + Trạng thái: "
+                "🔴 CẢNH BÁO "
+                f"(Trễ hạn! Deadline yêu cầu lúc "
+                f"{deadline.strftime('%H:%M:%S')})"
+            )
+
+        print()
+
+    print("=" * 56)
+
+
+if __name__ == "__main__":
+    main()
